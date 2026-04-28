@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f3d50">
+<title>Bluebirdpork · 청학농장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ═══════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════ */
+:root {
+  --blue:        #1A5F7A;
+  --blue-dark:   #0f3d50;
+  --blue-mid:    #2a7a9c;
+  --blue-light:  #e4f2f8;
+  --blue-pale:   #f0f8fc;
+  --gold:        #c8902a;
+  --gold-light:  #fef3c7;
+  --green:       #2d7a4f;
+  --green-light: #dcfce7;
+  --red:         #c0392b;
+  --red-light:   #fef2f2;
+  --amber:       #d97706;
+  --amber-light: #fef3c7;
+  --purple:      #7c3aed;
+  --purple-light:#f5f3ff;
+  --g50:  #f9fafb; --g100: #f3f4f6; --g200: #e5e7eb;
+  --g300: #d1d5db; --g400: #9ca3af; --g500: #6b7280;
+  --g600: #4b5563; --g700: #374151; --g900: #111827;
+  --surface: #ffffff;
+  --r: 12px; --rs: 8px; --rxl: 18px;
+  --sh: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+  --sh-lg: 0 8px 32px rgba(0,0,0,.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--g50);
+  color: var(--g900);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ── VIEWS ── */
+.view { display: none; flex-direction: column; min-height: 100vh; }
+.view.active { display: flex; }
+
+/* ── SCROLL WRAPPER ── */
+.scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 16px 90px;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-body::-webkit-scrollbar { display: none; }
+
+/* ═══════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════ */
+#v-login {
+  background: var(--blue-dark);
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.login-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 15% 85%, rgba(26,95,122,.7) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(42,122,156,.45) 0%, transparent 55%);
+}
+.login-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.login-card {
+  position: relative; width: 100%; max-width: 390px;
+  padding: 0 20px;
+  animation: fadeUp .5s ease both;
+}
+.login-brand { text-align: center; margin-bottom: 32px; }
+.login-logo-wrap {
+  width: 70px; height: 70px; margin: 0 auto 16px;
+  background: rgba(255,255,255,.1);
+  border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.login-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px; color: #fff; letter-spacing: -.5px;
+}
+.login-sub { font-size: 13px; color: rgba(255,255,255,.45); margin-top: 5px; font-weight: 300; }
+.login-box {
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 20px;
+  padding: 26px 22px;
+  backdrop-filter: blur(16px);
+}
+.fl { margin-bottom: 15px; }
+.fl-label {
+  display: block; font-size: 11px; font-weight: 500;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(255,255,255,.45); margin-bottom: 7px;
+}
+.fl-input {
+  width: 100%;
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: var(--rs);
+  color: #fff; font-size: 15px;
+  font-family: 'Noto Sans KR', sans-serif;
+  padding: 12px 14px; outline: none;
+  transition: border-color .2s, background .2s;
+}
+.fl-input::placeholder { color: rgba(255,255,255,.28); }
+.fl-input:focus { border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.13); }
+.quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.qbtn {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 20px; color: rgba(255,255,255,.65);
+  font-size: 12px; font-family: 'Noto Sans KR', sans-serif;
+  padding: 5px 12px; cursor: pointer; transition: all .15s;
+}
+.qbtn:hover { background: rgba(255,255,255,.16); color: #fff; }
+.qbtn.mgr { border-color: rgba(200,144,42,.5); color: #e8b56a; }
+.login-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--blue-mid), var(--blue));
+  border: none; border-radius: var(--rs);
+  color: #fff; font-size: 15px; font-weight: 500;
+  font-family: 'Noto Sans KR', sans-serif;
+  padding: 14px; cursor: pointer; letter-spacing: .02em;
+  transition: opacity .2s, transform .1s;
+}
+.login-btn:hover { opacity: .9; }
+.login-btn:active { transform: scale(.99); }
+.login-err {
+  background: rgba(192,57,43,.2);
+  border: 1px solid rgba(192,57,43,.4);
+  border-radius: var(--rs); color: #f87171;
+  font-size: 13px; padding: 10px 14px;
+  margin-top: 12px; display: none;
+}
+
+/* ═══════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════ */
+.topbar {
+  background: var(--blue-dark);
+  height: 56px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+  flex-shrink: 0;
+}
+.tb-brand { display: flex; align-items: center; gap: 9px; }
+.tb-logo {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: rgba(255,255,255,.12);
+  display: flex; align-items: center; justify-content: center;
+}
+.tb-name { font-family: 'DM Serif Display', serif; font-size: 16px; color: #fff; }
+.tb-right { display: flex; align-items: center; gap: 10px; }
+.tb-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  border: 1.5px solid rgba(255,255,255,.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+}
+.tb-info { line-height: 1.2; }
+.tb-uname { font-size: 12px; font-weight: 500; color: #fff; }
+.tb-role { font-size: 10px; color: rgba(255,255,255,.45); }
+.tb-logout {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px; color: rgba(255,255,255,.55);
+  font-size: 12px; font-family: 'Noto Sans KR', sans-serif;
+  padding: 5px 9px; cursor: pointer; transition: all .15s;
+}
+.tb-logout:hover { background: rgba(255,255,255,.16); color: #fff; }
+
+/* ═══════════════════════════════════════
+   PAGE HEADER (sub-pages)
+═══════════════════════════════════════ */
+.page-header {
+  background: var(--blue);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+.back-btn {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: rgba(255,255,255,.12); border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; color: #fff;
+  flex-shrink: 0;
+}
+.page-header-text { flex: 1; }
+.page-title { font-size: 16px; font-weight: 700; color: #fff; }
+.page-sub { font-size: 12px; color: rgba(255,255,255,.55); margin-top: 1px; }
+
+/* ═══════════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════════ */
+.bnav {
+  background: var(--surface);
+  border-top: 1px solid var(--g200);
+  display: flex;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  z-index: 150;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.bnav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  padding: 8px 0 10px;
+  cursor: pointer; border: none; background: transparent;
+  font-family: 'Noto Sans KR', sans-serif;
+  transition: opacity .15s;
+}
+.bnav-item .ni { font-size: 20px; line-height: 1; }
+.bnav-item .nl { font-size: 10px; color: var(--g400); font-weight: 500; }
+.bnav-item.active .nl { color: var(--blue); font-weight: 700; }
+
+/* ═══════════════════════════════════════
+   SECTION HEADERS
+═══════════════════════════════════════ */
+.sec-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px; margin-top: 4px;
+}
+.sec-hdr-l { display: flex; align-items: center; gap: 7px; }
+.sec-dot { width: 8px; height: 8px; border-radius: 50%; }
+.sec-lbl {
+  font-size: 11px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--g500);
+}
+.sec-cnt {
+  font-size: 11px; background: var(--g200); color: var(--g600);
+  border-radius: 10px; padding: 2px 8px; font-weight: 500;
+}
+.sec-cnt.urg { background: var(--red-light); color: var(--red); }
+.sec-more { font-size: 12px; color: var(--g400); cursor: pointer; }
+
+/* ═══════════════════════════════════════
+   CARDS & SURFACES
+═══════════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--g200);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+}
+.card-pad { padding: 14px 16px; }
+
+.mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+.mini-card {
+  background: var(--surface); border: 1px solid var(--g200);
+  border-radius: var(--rs); padding: 12px 8px;
+  text-align: center; box-shadow: var(--sh);
+}
+.mini-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 19px; font-weight: 500; color: var(--blue); line-height: 1;
+}
+.mini-lbl { font-size: 10px; color: var(--g400); margin-top: 4px; font-weight: 500; }
+
+/* Date banner */
+.date-banner {
+  background: var(--blue);
+  padding: 14px 16px 18px; flex-shrink: 0;
+}
+.db-row { display: flex; align-items: flex-end; justify-content: space-between; }
+.db-greet { font-size: 12px; color: rgba(255,255,255,.55); font-weight: 300; }
+.db-date { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -.4px; margin-top: 2px; }
+.db-sub { font-size: 12px; color: rgba(255,255,255,.55); margin-top: 2px; }
+.db-stats { display: flex; gap: 16px; }
+.db-stat { text-align: right; }
+.db-sv {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px; font-weight: 500; color: #fff; line-height: 1;
+}
+.db-sl { font-size: 10px; color: rgba(255,255,255,.45); margin-top: 3px; }
+
+/* ── TASK CARD ── */
+.task-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 20px; }
+.task-card {
+  background: var(--surface);
+  border: 1px solid var(--g200);
+  border-radius: var(--r);
+  padding: 13px 14px;
+  display: flex; align-items: center; gap: 11px;
+  box-shadow: var(--sh); cursor: pointer;
+  transition: transform .1s, box-shadow .1s;
+  position: relative; overflow: hidden;
+}
+.task-card::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 4px;
+}
+.task-card:active { transform: scale(.99); }
+.task-card.done { opacity: .5; }
+.task-card.done .tc-title { text-decoration: line-through; }
+.task-card.t-wean::before  { background: var(--green); }
+.task-card.t-breed::before { background: var(--blue); }
+.task-card.t-farrow::before{ background: var(--gold); }
+.task-card.t-move::before  { background: var(--purple); }
+.task-card.t-photo::before { background: var(--g400); }
+.task-card.t-vax::before   { background: var(--amber); }
+.tc-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 18px;
+}
+.t-wean  .tc-icon { background: var(--green-light); }
+.t-breed .tc-icon { background: var(--blue-light); }
+.t-farrow .tc-icon { background: var(--gold-light); }
+.t-move  .tc-icon { background: var(--purple-light); }
+.t-photo .tc-icon { background: var(--g100); }
+.t-vax   .tc-icon { background: var(--amber-light); }
+.tc-body { flex: 1; min-width: 0; }
+.tc-title { font-size: 13px; font-weight: 500; color: var(--g900); }
+.tc-meta { font-size: 11px; color: var(--g400); margin-top: 3px; line-height: 1.4; }
+.badge {
+  font-size: 10px; font-weight: 700;
+  padding: 2px 6px; border-radius: 9px;
+  display: inline-block; margin-left: 5px;
+  vertical-align: middle;
+}
+.b-urg  { background: var(--red-light); color: var(--red); }
+.b-new  { background: var(--blue-light); color: var(--blue); }
+.b-d42  { background: var(--amber-light); color: var(--amber); }
+.chk-btn {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--g200); background: transparent;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all .15s; color: transparent; font-size: 13px; flex-shrink: 0;
+}
+.task-card.done .chk-btn { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* ── RECHECK CARD ── */
+.recheck-card {
+  background: var(--surface);
+  border: 1.5px solid #fca5a5;
+  border-radius: var(--r); padding: 13px 14px;
+  box-shadow: var(--sh); margin-bottom: 9px;
+  transition: border-color .3s, background .3s;
+}
+.recheck-card.ok { border-color: #86efac; background: #f0fdf4; }
+.rc-top { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 10px; }
+.rc-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  padding: 3px 8px; border-radius: 10px; flex-shrink: 0;
+}
+.rc-d21 { background: var(--red-light); color: var(--red); }
+.rc-d42 { background: var(--amber-light); color: var(--amber); }
+.rc-title { font-size: 13px; font-weight: 500; color: var(--g900); }
+.rc-meta { font-size: 11px; color: var(--g400); margin-top: 2px; }
+.rc-confirm { display: flex; gap: 8px; }
+.rc-input {
+  flex: 1;
+  background: var(--g50); border: 1px solid var(--g200);
+  border-radius: 7px; font-size: 13px;
+  font-family: 'Noto Sans KR', sans-serif;
+  padding: 9px 12px; outline: none;
+  transition: border-color .15s;
+}
+.rc-input:focus { border-color: var(--blue); }
+.rc-btn {
+  background: var(--red); border: none; border-radius: 7px;
+  color: #fff; font-size: 12px; font-weight: 500;
+  font-family: 'Noto Sans KR', sans-serif;
+  padding: 9px 13px; cursor: pointer; white-space: nowrap;
+  transition: opacity .15s;
+}
+.rc-btn:hover { opacity: .9; }
+.rc-btn.ok { background: var(--green); }
+
+/* ── MANAGER PANEL ── */
+.mgr-panel {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 1.5px solid #fcd34d;
+  border-radius: var(--r); padding: 14px;
+  margin-bottom: 20px;
+}
+.mgr-lbl {
+  font-size: 11px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: #92400e;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.mgr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mgr-btn {
+  background: rgba(255,255,255,.7);
+  border: 1px solid rgba(252,211,77,.7);
+  border-radius: var(--rs); padding: 10px 12px;
+  cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+  font-size: 12px; font-weight: 500; color: #78350f;
+  display: flex; align-items: center; gap: 8px;
+  transition: background .15s; text-align: left;
+}
+.mgr-btn:hover { background: rgba(255,255,255,.92); }
+.mgr-btn .mi { font-size: 16px; }
+
+/* ═══════════════════════════════════════
+   FORM STYLES
+═══════════════════════════════════════ */
+.form-section { margin-bottom: 20px; }
+.fs-title {
+  font-size: 12px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--g500);
+  margin-bottom: 10px;
+}
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--g200);
+  border-radius: var(--r);
+  padding: 16px;
+  box-shadow: var(--sh);
+}
+.fg { margin-bottom: 14px; }
+.fg:last-child { margin-bottom: 0; }
+.fg label {
+  display: block; font-size: 12px; font-weight: 500;
+  color: var(--g600); margin-bottom: 6px;
+}
+.fg input, .fg select, .fg textarea {
+  width: 100%;
+  background: var(--g50); border: 1px solid var(--g200);
+  border-radius: var(--rs); font-size: 14px;
+  font-family: 'Noto Sans KR', sans-serif;
+  padding: 11px 13px; outline: none; color: var(--g900);
+  transition: border-color .15s, background .15s;
+  -webkit-appearance: none; appearance: none;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus {
+  border-color: var(--blue); background: #fff;
+}
+.fg textarea { resize: vertical; min-height: 80px; }
+.fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fg-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.fg-hint { font-size: 11px; color: var(--g400); margin-top: 4px; }
+
+.submit-btn {
+  width: 100%; background: var(--blue); border: none;
+  border-radius: var(--rs); color: #fff;
+  font-size: 15px; font-weight: 500;
+  font-family: 'Noto Sans KR', sans-serif;
+  padding: 15px; cursor: pointer; margin-top: 6px;
+  transition: opacity .15s, transform .1s;
+}
+.submit-btn:hover { opacity: .9; }
+.submit-btn:active { transform: scale(.99); }
+.submit-btn.green { background: var(--green); }
+.submit-btn.gold  { background: var(--gold); }
+
+/* photo upload */
+.photo-upload {
+  border: 2px dashed var(--g300);
+  border-radius: var(--rs);
+  padding: 24px; text-align: center;
+  cursor: pointer; transition: border-color .15s, background .15s;
+  background: var(--g50);
+}
+.photo-upload:hover { border-color: var(--blue); background: var(--blue-pale); }
+.photo-upload .pu-icon { font-size: 28px; margin-bottom: 8px; }
+.photo-upload p { font-size: 13px; color: var(--g500); }
+.photo-upload input { display: none; }
+.photo-previews {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-top: 10px;
+}
+.photo-thumb {
+  aspect-ratio: 1; border-radius: 8px;
+  background: var(--g200);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--g500); overflow: hidden;
+  position: relative;
+}
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.photo-thumb .del-img {
+  position: absolute; top: 4px; right: 4px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(0,0,0,.5); border: none;
+  color: #fff; font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* success toast */
+.toast {
+  position: fixed; bottom: 90px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--g900); color: #fff;
+  border-radius: 24px; padding: 10px 20px;
+  font-size: 13px; font-weight: 500;
+  opacity: 0; transition: all .3s;
+  z-index: 500; white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════
+   TABLE STYLES
+═══════════════════════════════════════ */
+.tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.data-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 12px;
+}
+.data-table th {
+  background: var(--g50); color: var(--g600);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase;
+  padding: 9px 10px; text-align: left;
+  border-bottom: 1px solid var(--g200);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 10px; border-bottom: 1px solid var(--g100);
+  color: var(--g700); white-space: nowrap;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--g50); }
+.chip {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 2px 8px; border-radius: 10px;
+}
+.chip-green { background: var(--green-light); color: var(--green); }
+.chip-red   { background: var(--red-light); color: var(--red); }
+.chip-blue  { background: var(--blue-light); color: var(--blue); }
+.chip-amber { background: var(--amber-light); color: var(--amber); }
+.chip-gray  { background: var(--g100); color: var(--g600); }
+
+/* ═══════════════════════════════════════
+   SLIDER FILTER (도태 추천)
+═══════════════════════════════════════ */
+.filter-card {
+  background: var(--surface); border: 1px solid var(--g200);
+  border-radius: var(--r); padding: 16px; margin-bottom: 12px;
+  box-shadow: var(--sh);
+}
+.filter-card h3 { font-size: 13px; font-weight: 700; color: var(--g900); margin-bottom: 12px; }
+.slider-row { margin-bottom: 14px; }
+.slider-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.slider-lbl { font-size: 12px; color: var(--g600); }
+.slider-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 500; color: var(--blue);
+  background: var(--blue-light); border-radius: 6px;
+  padding: 2px 8px;
+}
+input[type=range] {
+  width: 100%; height: 4px; border-radius: 2px;
+  -webkit-appearance: none; appearance: none;
+  background: var(--g200); outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--blue);
+  border: 2px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.2);
+  cursor: pointer;
+}
+
+/* ═══════════════════════════════════════
+   KPI DASHBOARD
+═══════════════════════════════════════ */
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--g200);
+  border-radius: var(--r); padding: 14px;
+  box-shadow: var(--sh);
+}
+.kpi-label { font-size: 11px; color: var(--g400); font-weight: 500; margin-bottom: 6px; }
+.kpi-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 26px; font-weight: 500; color: var(--blue); line-height: 1;
+}
+.kpi-sub { font-size: 11px; color: var(--g400); margin-top: 4px; }
+.kpi-trend { font-size: 11px; font-weight: 500; margin-top: 4px; }
+.kpi-up { color: var(--green); }
+.kpi-dn { color: var(--red); }
+
+.chart-card {
+  background: var(--surface); border: 1px solid var(--g200);
+  border-radius: var(--r); padding: 14px;
+  box-shadow: var(--sh); margin-bottom: 14px;
+}
+.chart-title {
+  font-size: 13px; font-weight: 700; color: var(--g900); margin-bottom: 14px;
+}
+.chart-wrap { position: relative; height: 180px; }
+
+/* ═══════════════════════════════════════
+   DOWNLOAD PANEL
+═══════════════════════════════════════ */
+.dl-card {
+  background: var(--surface); border: 1px solid var(--g200);
+  border-radius: var(--r); padding: 15px;
+  box-shadow: var(--sh); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 13px;
+  cursor: pointer; transition: transform .1s, box-shadow .1s;
+}
+.dl-card:active { transform: scale(.99); }
+.dl-icon {
+  width: 44px; height: 44px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.dl-body { flex: 1; }
+.dl-title { font-size: 14px; font-weight: 500; color: var(--g900); }
+.dl-desc { font-size: 11px; color: var(--g400); margin-top: 3px; }
+.dl-arrow { color: var(--g300); font-size: 18px; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.anim { animation: fadeUp .35s ease both; }
+.anim-d1 { animation-delay: .05s; }
+.anim-d2 { animation-delay: .10s; }
+.anim-d3 { animation-delay: .15s; }
+.anim-d4 { animation-delay: .20s; }
+.anim-d5 { animation-delay: .25s; }
+.anim-d6 { animation-delay: .30s; }
+
+/* piglet-analysis specific */
+.pen-selector { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+.pen-selector::-webkit-scrollbar { display: none; }
+.pen-chip {
+  background: var(--g100); border: 1px solid var(--g200);
+  border-radius: 20px; padding: 6px 14px;
+  font-size: 12px; font-weight: 500; color: var(--g600);
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  transition: all .15s;
+}
+.pen-chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.growth-bar-wrap { margin-top: 8px; }
+.growth-bar-lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--g500); margin-bottom: 4px; }
+.growth-bar-track {
+  height: 8px; background: var(--g100); border-radius: 4px; overflow: hidden;
+}
+.growth-bar-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--blue), var(--blue-mid));
+  transition: width .5s ease;
+}
+.growth-bar-fill.warn { background: linear-gradient(90deg, var(--amber), #f59e0b); }
+.growth-bar-fill.alert { background: linear-gradient(90deg, var(--red), #ef4444); }
+
+/* ─────────────── pig icon SVG ─────────────── */
+.pig-icon { display: inline-block; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════════════
+     LOGIN
+════════════════════════════════════════════ -->
+<div id="v-login" class="view active">
+  <div class="login-bg"></div>
+  <div class="login-grid"></div>
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-logo-wrap">
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+          <ellipse cx="21" cy="24" rx="13" ry="11" fill="rgba(255,255,255,.85)"/>
+          <ellipse cx="11" cy="25" rx="4.5" ry="4" fill="rgba(255,255,255,.8)"/>
+          <ellipse cx="31" cy="25" rx="4.5" ry="4" fill="rgba(255,255,255,.8)"/>
+          <ellipse cx="13" cy="16" rx="3" ry="3.5" fill="rgba(255,255,255,.7)" transform="rotate(-15 13 16)"/>
+          <ellipse cx="29" cy="16" rx="3" ry="3.5" fill="rgba(255,255,255,.7)" transform="rotate(15 29 16)"/>
+          <circle cx="18" cy="20" r="2.5" fill="rgba(26,95,122,.5)"/>
+          <circle cx="24" cy="20" r="2.5" fill="rgba(26,95,122,.5)"/>
+          <ellipse cx="21" cy="25" rx="4.5" ry="3" fill="rgba(26,95,122,.2)"/>
+          <circle cx="19.5" cy="25" r="1" fill="rgba(26,95,122,.45)"/>
+          <circle cx="22.5" cy="25" r="1" fill="rgba(26,95,122,.45)"/>
+        </svg>
+      </div>
+      <div class="login-title">Bluebirdpork</div>
+      <div class="login-sub">청학농장 통합관리 시스템</div>
+    </div>
+    <div class="login-box">
+      <div class="fl">
+        <label class="fl-label">아이디</label>
+        <input type="text" class="fl-input" id="lid" placeholder="ID 입력" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="fl" style="margin-bottom:18px;">
+        <label class="fl-label">비밀번호</label>
+        <input type="password" class="fl-input" id="lpw" placeholder="••••" id="lpw">
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="fl-label" style="margin-bottom:7px;">빠른 로그인</div>
+        <div class="quick-row">
+          <button class="qbtn mgr" onclick="ql('OJH','1111')">👔 OJH 사장</button>
+          <button class="qbtn" onclick="ql('SONY','1111')">SONY</button>
+          <button class="qbtn" onclick="ql('YAM','1111')">YAM</button>
+          <button class="qbtn" onclick="ql('KS','1111')">KS</button>
+          <button class="qbtn" onclick="ql('KR','1111')">KR</button>
+          <button class="qbtn" onclick="ql('YD','1111')">YD</button>
+          <button class="qbtn" onclick="ql('SJ','1111')">SJ</button>
+        </div>
+      </div>
+      <button class="login-btn" onclick="doLogin()">로그인</button>
+      <div class="login-err" id="lerr">아이디 또는 비밀번호가 올바르지 않습니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     DASHBOARD
+════════════════════════════════════════════ -->
+<div id="v-dash" class="view">
+  <div class="topbar">
+    <div class="tb-brand">
+      <div class="tb-logo">
+        <svg width="18" height="18" viewBox="0 0 42 42" fill="none">
+          <ellipse cx="21" cy="24" rx="13" ry="11" fill="rgba(255,255,255,.8)"/>
+          <ellipse cx="11" cy="25" rx="4.5" ry="4" fill="rgba(255,255,255,.75)"/>
+          <ellipse cx="31" cy="25" rx="4.5" ry="4" fill="rgba(255,255,255,.75)"/>
+          <ellipse cx="13" cy="16" rx="3" ry="3.5" fill="rgba(255,255,255,.65)" transform="rotate(-15 13 16)"/>
+          <ellipse cx="29" cy="16" rx="3" ry="3.5" fill="rgba(255,255,255,.65)" transform="rotate(15 29 16)"/>
+        </svg>
+      </div>
+      <span class="tb-name">Bluebirdpork</span>
+    </div>
+    <div class="tb-right">
+      <div class="tb-avatar" id="tb-av">OJ</div>
+      <div class="tb-info">
+        <div class="tb-uname" id="tb-nm">OJH</div>
+        <div class="tb-role" id="tb-rl">사장 · 전체 관리</div>
+      </div>
+      <button class="tb-logout" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+  <div class="date-banner">
+    <div class="db-row">
+      <div>
+        <div class="db-greet" id="db-greet">좋은 아침입니다, OJH님</div>
+        <div class="db-date" id="db-date">2025년 1월 22일 수요일</div>
+        <div class="db-sub">오늘 처리할 업무 <strong style="color:#fff" id="remain-cnt">8</strong>건</div>
+      </div>
+      <div class="db-stats" id="mgr-stats">
+        <div class="db-stat"><div class="db-sv">342</div><div class="db-sl">모돈두수</div></div>
+        <div class="db-stat"><div class="db-sv">22.4</div><div class="db-sl">PSY</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-body" id="dash-body">
+    <div class="mini-grid anim anim-d1" id="mgr-mini">
+      <div class="mini-card"><div class="mini-val">12</div><div class="mini-lbl">분만예정</div></div>
+      <div class="mini-card"><div class="mini-val">8</div><div class="mini-lbl">이유예정</div></div>
+      <div class="mini-card"><div class="mini-val">24</div><div class="mini-lbl">교배예정</div></div>
+      <div class="mini-card"><div class="mini-val">3</div><div class="mini-lbl">긴급알림</div></div>
+    </div>
+
+    <!-- recheck -->
+    <div class="sec-hdr anim anim-d2">
+      <div class="sec-hdr-l">
+        <div class="sec-dot" style="background:var(--red)"></div>
+        <span class="sec-lbl">재발 확인</span>
+        <span class="sec-cnt urg">2건</span>
+      </div>
+    </div>
+    <div id="recheck-list">
+      <div class="recheck-card" id="rc1">
+        <div class="rc-top">
+          <span class="rc-badge rc-d21">D+21</span>
+          <div><div class="rc-title">모돈 #A-047 · 3산</div><div class="rc-meta">교배일: 2025.01.01 · 담당: KS</div></div>
+        </div>
+        <div class="rc-confirm">
+          <input class="rc-input" id="rc1-inp" placeholder="진단자 실명 필수 입력">
+          <button class="rc-btn" onclick="confirmRC(1)">재발 확인</button>
+        </div>
+      </div>
+      <div class="recheck-card" id="rc2">
+        <div class="rc-top">
+          <span class="rc-badge rc-d42">D+42 2차</span>
+          <div><div class="rc-title">모돈 #B-112 · 5산</div><div class="rc-meta">교배일: 2024.12.11 · 담당: KS</div></div>
+        </div>
+        <div class="rc-confirm">
+          <input class="rc-input" id="rc2-inp" placeholder="진단자 실명 필수 입력">
+          <button class="rc-btn" onclick="confirmRC(2)">2차 확인</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- tasks -->
+    <div class="sec-hdr anim anim-d3">
+      <div class="sec-hdr-l">
+        <div class="sec-dot" style="background:var(--blue)"></div>
+        <span class="sec-lbl">오늘의 업무</span>
+        <span class="sec-cnt" id="task-cnt">6건</span>
+      </div>
+    </div>
+    <div class="task-list anim anim-d4" id="task-list">
+      <div class="task-card t-wean" onclick="toggleTask(this)">
+        <div class="tc-icon">🐷</div>
+        <div class="tc-body">
+          <div class="tc-title">이유 처리<span class="badge b-new">분만사</span></div>
+          <div class="tc-meta">#C-028, #C-031 · 이유두수 및 체중 입력</div>
+        </div>
+        <button class="chk-btn">✓</button>
+      </div>
+      <div class="task-card t-breed" onclick="toggleTask(this)">
+        <div class="tc-icon">💉</div>
+        <div class="tc-body">
+          <div class="tc-title">교배 예정 모돈<span class="badge b-new">교배사</span></div>
+          <div class="tc-meta">#A-019, #A-023, #A-041 외 3두</div>
+        </div>
+        <button class="chk-btn">✓</button>
+      </div>
+      <div class="task-card t-farrow" onclick="toggleTask(this)">
+        <div class="tc-icon">🐣</div>
+        <div class="tc-body">
+          <div class="tc-title">분만 예정 모돈</div>
+          <div class="tc-meta">#D-055 (D+115) · 분만사 준비 확인</div>
+        </div>
+        <button class="chk-btn">✓</button>
+      </div>
+      <div class="task-card t-vax" onclick="toggleTask(this)">
+        <div class="tc-icon">💊</div>
+        <div class="tc-body">
+          <div class="tc-title">백신 접종<span class="badge b-urg">긴급</span></div>
+          <div class="tc-meta">구제역 부스터 · 육성사 B동 82두</div>
+        </div>
+        <button class="chk-btn">✓</button>
+      </div>
+      <div class="task-card t-move" onclick="toggleTask(this)">
+        <div class="tc-icon">🚚</div>
+        <div class="tc-body">
+          <div class="tc-title">돈군 이동</div>
+          <div class="tc-meta">자돈사 → 육성사 · 평균체중 입력</div>
+        </div>
+        <button class="chk-btn">✓</button>
+      </div>
+      <div class="task-card t-photo" onclick="toggleTask(this)">
+        <div class="tc-icon">📸</div>
+        <div class="tc-body">
+          <div class="tc-title">돈방 사진 업로드</div>
+          <div class="tc-meta">비육사 A·B·C동 · 급여 후 1~3장</div>
+        </div>
+        <button class="chk-btn">✓</button>
+      </div>
+    </div>
+
+    <!-- manager panel -->
+    <div class="mgr-panel anim anim-d5" id="mgr-panel">
+      <div class="mgr-lbl">👔 사장 전용 메뉴</div>
+      <div class="mgr-grid">
+        <button class="mgr-btn" onclick="goTo('v-download')"><span class="mi">📥</span>Rawdata 다운로드</button>
+        <button class="mgr-btn" onclick="goTo('v-cull')"><span class="mi">🔍</span>도태 추천 필터</button>
+        <button class="mgr-btn" onclick="goTo('v-kpi')"><span class="mi">📊</span>경영자 대시보드</button>
+        <button class="mgr-btn" onclick="showToast('ETL 업로드 준비 중입니다')"><span class="mi">📤</span>엑셀 ETL 업로드</button>
+      </div>
+    </div>
+  </div>
+  <nav class="bnav" id="dash-bnav">
+    <button class="bnav-item active" onclick="setNav(this)"><div class="ni">🏠</div><div class="nl">홈</div></button>
+    <button class="bnav-item" onclick="setNav(this);goTo('v-input')"><div class="ni">📝</div><div class="nl">데이터 입력</div></button>
+    <button class="bnav-item" onclick="setNav(this);goTo('v-sows')"><div class="ni">🐖</div><div class="nl">모돈관리</div></button>
+    <button class="bnav-item" onclick="setNav(this);goTo('v-analysis')"><div class="ni">📊</div><div class="nl">분석</div></button>
+    <button class="bnav-item" onclick="setNav(this);goTo('v-kpi')"><div class="ni">📈</div><div class="nl">성적</div></button>
+  </nav>
+</div>
+
+<!-- ════════════════════════════════════════════
+     DATA INPUT HUB
+════════════════════════════════════════════ -->
+<div id="v-input" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">데이터 입력</span></div>
+    <div class="tb-right"><div class="tb-avatar" id="inp-av">OJ</div></div>
+  </div>
+  <div class="scroll-body">
+    <div style="margin-bottom:14px;">
+      <p style="font-size:13px;color:var(--g500);margin-bottom:12px;">입력할 항목을 선택하세요</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="dl-card anim" onclick="goTo('v-farrow-form')">
+          <div class="dl-icon" style="background:var(--gold-light)">🐣</div>
+          <div class="dl-body"><div class="dl-title">분만일지 입력</div><div class="dl-desc">생시체중·분만시간·생존두수·사진 업로드</div></div>
+          <div class="dl-arrow">›</div>
+        </div>
+        <div class="dl-card anim anim-d1" onclick="goTo('v-wean-form')">
+          <div class="dl-icon" style="background:var(--green-light)">🐷</div>
+          <div class="dl-body"><div class="dl-title">이유 데이터 입력</div><div class="dl-desc">이유두수·이유체중 (2주 1회)</div></div>
+          <div class="dl-arrow">›</div>
+        </div>
+        <div class="dl-card anim anim-d2" onclick="goTo('v-breed-form')">
+          <div class="dl-icon" style="background:var(--blue-light)">💉</div>
+          <div class="dl-body"><div class="dl-title">교배 일지 입력</div><div class="dl-desc">교배모돈·정액정보·발정상태</div></div>
+          <div class="dl-arrow">›</div>
+        </div>
+        <div class="dl-card anim anim-d3" onclick="goTo('v-pen-form')">
+          <div class="dl-icon" style="background:var(--purple-light)">🏚️</div>
+          <div class="dl-body"><div class="dl-title">비육사 돈방 입력</div><div class="dl-desc">입식·사고·이동·출하 두수 및 체중</div></div>
+          <div class="dl-arrow">›</div>
+        </div>
+        <div class="dl-card anim anim-d4" onclick="goTo('v-photo-form')">
+          <div class="dl-icon" style="background:var(--g100)">📸</div>
+          <div class="dl-body"><div class="dl-title">돈방 일일 사진</div><div class="dl-desc">급여 시간 돈방별 사진 1~3장 업로드</div></div>
+          <div class="dl-arrow">›</div>
+        </div>
+        <div class="dl-card anim anim-d5" onclick="goTo('v-resource-form')">
+          <div class="dl-icon" style="background:var(--amber-light)">📦</div>
+          <div class="dl-body"><div class="dl-title">자원 구매 / 재고</div><div class="dl-desc">사료·약품·하수처리 구매 및 월말 재고</div></div>
+          <div class="dl-arrow">›</div>
+        </div>
+        <div class="dl-card anim anim-d6" onclick="goTo('v-move-form')">
+          <div class="dl-icon" style="background:var(--purple-light)">🚚</div>
+          <div class="dl-body"><div class="dl-title">돈군 이동 입력</div><div class="dl-desc">자돈사→육성사→비육사 이동체중</div></div>
+          <div class="dl-arrow">›</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     FARROW FORM
+════════════════════════════════════════════ -->
+<div id="v-farrow-form" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">🐣 분만일지 입력</span></div>
+  </div>
+  <div class="scroll-body">
+    <div class="form-section">
+      <div class="fs-title">모돈 정보</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>모돈 이표번호</label><input type="text" placeholder="#A-047"></div>
+          <div class="fg"><label>산차</label><select><option>1산</option><option>2산</option><option selected>3산</option><option>4산</option><option>5산</option><option>6산+</option></select></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>분만일</label><input type="date" id="f-date"></div>
+          <div class="fg"><label>분만 시작 시간</label><input type="time"></div>
+        </div>
+        <div class="fg"><label>담당자</label><select><option>SONY</option><option>YAM</option></select></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">분만 성적</div>
+      <div class="form-card">
+        <div class="fg-row3">
+          <div class="fg"><label>총산 (두)</label><input type="number" placeholder="14" min="0"></div>
+          <div class="fg"><label>생존 (두)</label><input type="number" placeholder="13" min="0"></div>
+          <div class="fg"><label>사산 (두)</label><input type="number" placeholder="1" min="0"></div>
+        </div>
+        <div class="fg-row3">
+          <div class="fg"><label>미이 (두)</label><input type="number" placeholder="0" min="0"></div>
+          <div class="fg"><label>압사 (두)</label><input type="number" placeholder="0" min="0"></div>
+          <div class="fg"><label>총 생시체중 (kg)</label><input type="number" placeholder="18.5" step="0.1"></div>
+        </div>
+        <div class="fg"><label>평균 생시체중 (kg)</label><input type="number" placeholder="1.42" step="0.01" readonly style="background:var(--blue-pale);color:var(--blue);font-weight:500;"><div class="fg-hint">총체중 ÷ 생존두수 자동계산</div></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">분만 사진</div>
+      <div class="form-card">
+        <div class="photo-upload" onclick="document.getElementById('farrow-photos').click()">
+          <input type="file" id="farrow-photos" multiple accept="image/*" onchange="previewPhotos(this,'farrow-prev')">
+          <div class="pu-icon">📷</div>
+          <p>사진을 탭하여 업로드</p>
+          <p style="font-size:11px;margin-top:4px;color:var(--g400)">최대 5장 권장</p>
+        </div>
+        <div class="photo-previews" id="farrow-prev"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">특이 사항</div>
+      <div class="form-card">
+        <div class="fg"><label>메모</label><textarea placeholder="난산, 보조분만, 초유처리 등 특이사항을 입력하세요"></textarea></div>
+      </div>
+    </div>
+    <button class="submit-btn gold" onclick="submitForm('분만일지')">분만일지 저장</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     WEAN FORM
+════════════════════════════════════════════ -->
+<div id="v-wean-form" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">🐷 이유 데이터 입력</span></div>
+  </div>
+  <div class="scroll-body">
+    <div class="form-section">
+      <div class="fs-title">모돈 정보</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>모돈 이표번호</label><input type="text" placeholder="#C-028"></div>
+          <div class="fg"><label>산차</label><select><option>1산</option><option selected>2산</option><option>3산</option><option>4산</option><option>5산</option><option>6산+</option></select></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>이유일</label><input type="date"></div>
+          <div class="fg"><label>포유일수</label><input type="number" placeholder="21" min="14" max="35"></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">이유 성적</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>이유두수 (두)</label><input type="number" placeholder="12" min="0"></div>
+          <div class="fg"><label>이유 총체중 (kg)</label><input type="number" placeholder="84.0" step="0.1"></div>
+        </div>
+        <div class="fg"><label>이유 평균체중 (kg)</label><input type="number" placeholder="7.0" step="0.01" readonly style="background:var(--blue-pale);color:var(--blue);font-weight:500;"><div class="fg-hint">총체중 ÷ 이유두수 자동계산</div></div>
+        <div class="fg"><label>발정재귀 예정일 (이유+5일)</label><input type="date" readonly style="background:var(--green-light);color:var(--green);font-weight:500;"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">포유 특이사항</div>
+      <div class="form-card">
+        <div class="fg"><label>포유 중 폐사두수</label><input type="number" placeholder="0" min="0"></div>
+        <div class="fg"><label>메모</label><textarea placeholder="위탁자돈, 포유불량 등"></textarea></div>
+      </div>
+    </div>
+    <button class="submit-btn green" onclick="submitForm('이유데이터')">이유 데이터 저장</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     BREED FORM
+════════════════════════════════════════════ -->
+<div id="v-breed-form" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">💉 교배 일지 입력</span></div>
+  </div>
+  <div class="scroll-body">
+    <div class="form-section">
+      <div class="fs-title">교배 정보</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>모돈 이표번호</label><input type="text" placeholder="#A-019"></div>
+          <div class="fg"><label>산차</label><select><option>후보돈</option><option>1산</option><option selected>2산</option><option>3산</option><option>4산</option><option>5산</option></select></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>교배일</label><input type="date"></div>
+          <div class="fg"><label>교배 시간</label><input type="time"></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>교배 방법</label><select><option>AI (인공수정)</option><option>자연교배</option></select></div>
+          <div class="fg"><label>교배 횟수</label><select><option>1회</option><option selected>2회</option><option>3회</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">정액 정보</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>웅돈 번호</label><input type="text" placeholder="B-M07"></div>
+          <div class="fg"><label>품종</label><select><option>LY</option><option>LYD</option><option>Duroc</option><option>기타</option></select></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>정액 로트번호</label><input type="text" placeholder="LOT-250120"></div>
+          <div class="fg"><label>활력(%)</label><input type="number" placeholder="85" min="0" max="100"></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">발정 상태</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>발정 강도</label><select><option>강 (+++)</option><option selected>중 (++)</option><option>약 (+)</option></select></div>
+          <div class="fg"><label>발정재귀일 (이유 후)</label><input type="number" placeholder="5" min="1" max="30"></div>
+        </div>
+        <div class="fg"><label>담당자</label><select><option selected>KS</option></select></div>
+        <div class="fg"><label>D+21 재발 확인 예정일</label><input type="date" readonly style="background:var(--red-light);color:var(--red);font-weight:500;"></div>
+        <div class="fg"><label>D+42 2차 확인 예정일</label><input type="date" readonly style="background:var(--amber-light);color:var(--amber);font-weight:500;"></div>
+        <div class="fg"><label>메모</label><textarea placeholder="특이사항 입력"></textarea></div>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="submitForm('교배일지')">교배 일지 저장</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PEN FORM (비육사)
+════════════════════════════════════════════ -->
+<div id="v-pen-form" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">🏚️ 비육사 돈방 입력</span></div>
+  </div>
+  <div class="scroll-body">
+    <div class="form-section">
+      <div class="fs-title">돈방 선택</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>축사동</label><select><option>A동</option><option>B동</option><option>C동</option></select></div>
+          <div class="fg"><label>돈방 번호</label><select><option>1호</option><option>2호</option><option>3호</option><option>4호</option><option>5호</option><option>6호</option><option>7호</option><option>8호</option></select></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>기록일</label><input type="date"></div>
+          <div class="fg"><label>담당자</label><select><option>KR</option><option>YD</option><option>SJ</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">두수 현황</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>금일 전두수</label><input type="number" placeholder="98" min="0"></div>
+          <div class="fg"><label>입식두수 (+)</label><input type="number" placeholder="0" min="0"></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>사고두수 (−)</label><input type="number" placeholder="0" min="0"></div>
+          <div class="fg"><label>이동두수 (−)</label><input type="number" placeholder="0" min="0"></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>출하두수 (−)</label><input type="number" placeholder="0" min="0"></div>
+          <div class="fg"><label>현재두수 (자동)</label><input type="number" placeholder="98" readonly style="background:var(--blue-pale);color:var(--blue);font-weight:500;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">체중 / 출하</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>출하 총체중 (kg)</label><input type="number" placeholder="0" step="0.1"></div>
+          <div class="fg"><label>출하 평균체중 (kg)</label><input type="number" placeholder="0" step="0.1" readonly style="background:var(--blue-pale);color:var(--blue);font-weight:500;"></div>
+        </div>
+        <div class="fg"><label>사료 섭취량 (kg)</label><input type="number" placeholder="480" step="1"></div>
+        <div class="fg"><label>특이사항</label><textarea placeholder="폐사원인, 질병증상 등"></textarea></div>
+      </div>
+    </div>
+    <button class="submit-btn" style="background:var(--purple)" onclick="submitForm('비육사데이터')">비육사 데이터 저장</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PHOTO FORM
+════════════════════════════════════════════ -->
+<div id="v-photo-form" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">📸 돈방 일일 사진</span></div>
+  </div>
+  <div class="scroll-body">
+    <div class="form-section">
+      <div class="fs-title">촬영 정보</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>축사동</label><select><option>A동</option><option>B동</option><option>C동</option></select></div>
+          <div class="fg"><label>돈방 번호</label><select><option>1호</option><option>2호</option><option>3호</option><option>4호</option><option>5호</option></select></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>촬영일</label><input type="date"></div>
+          <div class="fg"><label>촬영 시간대</label><select><option>오전 급여 후</option><option>오후 급여 후</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">사진 업로드 (1~3장)</div>
+      <div class="form-card">
+        <div class="photo-upload" onclick="document.getElementById('pen-photos').click()">
+          <input type="file" id="pen-photos" multiple accept="image/*" onchange="previewPhotos(this,'pen-prev')">
+          <div class="pu-icon">📷</div>
+          <p>돈방 전체가 잘 보이도록 촬영</p>
+          <p style="font-size:11px;margin-top:4px;color:var(--g400)">위축돈 분석에 활용됩니다</p>
+        </div>
+        <div class="photo-previews" id="pen-prev"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">위축돈 관찰</div>
+      <div class="form-card">
+        <div class="fg"><label>위축돈 의심 두수</label><input type="number" placeholder="0" min="0"></div>
+        <div class="fg"><label>위축돈 위치 (돈방 내)</label><select><option>없음</option><option>좌측</option><option>우측</option><option>중앙</option><option>분산</option></select></div>
+        <div class="fg"><label>특이 증상</label><textarea placeholder="설사, 기침, 파행, 피부병변 등"></textarea></div>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="submitForm('사진업로드')">사진 및 관찰 저장</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     RESOURCE FORM
+════════════════════════════════════════════ -->
+<div id="v-resource-form" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">📦 자원 관리</span></div>
+  </div>
+  <div class="scroll-body">
+    <div class="form-section">
+      <div class="fs-title">사료 구매</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>구매일</label><input type="date"></div>
+          <div class="fg"><label>사료 종류</label><select><option>임신돈사료</option><option>포유돈사료</option><option>자돈사료</option><option>육성돈사료</option><option>비육돈사료</option></select></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>구매량 (kg)</label><input type="number" placeholder="5000" step="100"></div>
+          <div class="fg"><label>단가 (원/kg)</label><input type="number" placeholder="650" step="10"></div>
+        </div>
+        <div class="fg"><label>공급업체</label><input type="text" placeholder="업체명"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">약품 구매</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>약품명</label><input type="text" placeholder="구제역백신 등"></div>
+          <div class="fg"><label>수량</label><input type="number" placeholder="100" step="1"></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>단위</label><select><option>병</option><option>박스</option><option>개</option><option>kg</option></select></div>
+          <div class="fg"><label>금액 (원)</label><input type="number" placeholder="250000"></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">월말 재고</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>기준 월</label><input type="month"></div>
+          <div class="fg"><label>잔여 사료 (kg)</label><input type="number" placeholder="2400" step="100"></div>
+        </div>
+        <div class="fg"><label>하수처리 약품 잔여 (L)</label><input type="number" placeholder="80" step="1"></div>
+      </div>
+    </div>
+    <button class="submit-btn" style="background:var(--amber)" onclick="submitForm('자원관리')">자원 데이터 저장</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MOVE FORM
+════════════════════════════════════════════ -->
+<div id="v-move-form" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">🚚 돈군 이동 입력</span></div>
+  </div>
+  <div class="scroll-body">
+    <div class="form-section">
+      <div class="fs-title">이동 정보</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>이동일</label><input type="date"></div>
+          <div class="fg"><label>이동 구간</label><select><option>분만사→자돈사</option><option>자돈사→육성사</option><option>육성사→비육사</option><option>비육사→출하</option></select></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>이동두수</label><input type="number" placeholder="98"></div>
+          <div class="fg"><label>담당자</label><select><option>KR</option><option>YD</option><option>SJ</option><option>KS</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="fs-title">체중 정보</div>
+      <div class="form-card">
+        <div class="fg-row">
+          <div class="fg"><label>총체중 (kg)</label><input type="number" placeholder="1568" step="0.1"></div>
+          <div class="fg"><label>평균체중 (kg)</label><input type="number" placeholder="16.0" step="0.1" readonly style="background:var(--blue-pale);color:var(--blue);font-weight:500;"></div>
+        </div>
+        <div class="fg"><label>이전 입식 평균체중 (kg)</label><input type="number" placeholder="7.0" step="0.1"></div>
+        <div class="fg"><label>증체량 (자동계산, kg)</label><input type="number" placeholder="9.0" readonly style="background:var(--green-light);color:var(--green);font-weight:500;"></div>
+        <div class="fg"><label>포유기간 또는 사육일수</label><input type="number" placeholder="28" min="1"></div>
+        <div class="fg"><label>일당증체 (자동, g/day)</label><input type="number" placeholder="321" readonly style="background:var(--green-light);color:var(--green);font-weight:500;"></div>
+      </div>
+    </div>
+    <button class="submit-btn" style="background:var(--purple)" onclick="submitForm('돈군이동')">이동 데이터 저장</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SOW MANAGEMENT
+════════════════════════════════════════════ -->
+<div id="v-sows" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">🐖 모돈 관리</span></div>
+    <div class="tb-right"><button class="tb-logout" onclick="goTo('v-input')">+ 입력</button></div>
+  </div>
+  <div class="scroll-body">
+    <div class="pen-selector" id="sow-filter">
+      <div class="pen-chip active" onclick="filterSows(this,'all')">전체 (48)</div>
+      <div class="pen-chip" onclick="filterSows(this,'pregnant')">임신중 (32)</div>
+      <div class="pen-chip" onclick="filterSows(this,'lactating')">포유중 (9)</div>
+      <div class="pen-chip" onclick="filterSows(this,'weaned')">이유완료 (4)</div>
+      <div class="pen-chip" onclick="filterSows(this,'empty')">공태 (3)</div>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>이표</th><th>산차</th><th>상태</th><th>최근교배</th><th>예정일</th><th>성적</th>
+            </tr>
+          </thead>
+          <tbody id="sow-tbody">
+            <tr><td><strong>#A-019</strong></td><td>3</td><td><span class="chip chip-blue">임신중</span></td><td>25.01.15</td><td>05.10</td><td>총산12/실산11</td></tr>
+            <tr><td><strong>#A-023</strong></td><td>2</td><td><span class="chip chip-blue">임신중</span></td><td>25.01.16</td><td>05.11</td><td>총산13/실산12</td></tr>
+            <tr><td><strong>#A-041</strong></td><td>4</td><td><span class="chip chip-blue">임신중</span></td><td>25.01.10</td><td>05.05</td><td>총산11/실산10</td></tr>
+            <tr><td><strong>#A-047</strong></td><td>3</td><td><span class="chip chip-amber">재발의심</span></td><td>25.01.01</td><td>D+21</td><td>총산12/실산11</td></tr>
+            <tr><td><strong>#B-028</strong></td><td>5</td><td><span class="chip chip-green">포유중</span></td><td>24.09.20</td><td>이유예정</td><td>총산14/실산13</td></tr>
+            <tr><td><strong>#B-031</strong></td><td>1</td><td><span class="chip chip-green">포유중</span></td><td>24.09.22</td><td>이유예정</td><td>총산11/실산10</td></tr>
+            <tr><td><strong>#B-112</strong></td><td>5</td><td><span class="chip chip-red">재발확인</span></td><td>24.12.11</td><td>D+42</td><td>총산9/실산8</td></tr>
+            <tr><td><strong>#C-055</strong></td><td>2</td><td><span class="chip chip-amber">분만예정</span></td><td>24.09.28</td><td>오늘</td><td>총산12/실산11</td></tr>
+            <tr><td><strong>#C-067</strong></td><td>6</td><td><span class="chip chip-gray">공태</span></td><td>24.11.10</td><td>-</td><td>총산8/실산7</td></tr>
+            <tr><td><strong>#D-002</strong></td><td>1</td><td><span class="chip chip-blue">임신중</span></td><td>25.01.20</td><td>05.15</td><td>총산-/실산-</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--g400);text-align:center;margin-top:12px;">※ 전체 48두 중 10두 표시 | 좌우 스크롤 가능</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     ANALYSIS (위축돈)
+════════════════════════════════════════════ -->
+<div id="v-analysis" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">📊 위축돈 분석</span></div>
+  </div>
+  <div class="scroll-body">
+    <div style="margin-bottom:12px;">
+      <div class="pen-selector">
+        <div class="pen-chip active">A동-1호</div>
+        <div class="pen-chip">A동-2호</div>
+        <div class="pen-chip">B동-1호</div>
+        <div class="pen-chip">B동-2호</div>
+        <div class="pen-chip">C동-1호</div>
+        <div class="pen-chip">C동-2호</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px;">
+      <div class="kpi-card" style="padding:12px;">
+        <div class="kpi-label">입식두수</div>
+        <div class="kpi-val" style="font-size:20px;">98두</div>
+      </div>
+      <div class="kpi-card" style="padding:12px;">
+        <div class="kpi-label">입식 평균체중</div>
+        <div class="kpi-val" style="font-size:20px;">16.2<span style="font-size:12px;">kg</span></div>
+      </div>
+      <div class="kpi-card" style="padding:12px;">
+        <div class="kpi-label">사육일수</div>
+        <div class="kpi-val" style="font-size:20px;">23<span style="font-size:12px;">일</span></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">일별 증체량 vs 사료섭취량</div>
+      <div class="chart-wrap"><canvas id="growth-chart"></canvas></div>
+    </div>
+
+    <div class="card card-pad" style="margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:var(--g900);margin-bottom:12px;">돈방별 증체 현황</div>
+      <div class="growth-bar-wrap">
+        <div class="growth-bar-lbl"><span>A동-1호</span><span style="color:var(--blue);font-weight:500;">642g/day ✓</span></div>
+        <div class="growth-bar-track"><div class="growth-bar-fill" style="width:82%"></div></div>
+      </div>
+      <div class="growth-bar-wrap" style="margin-top:10px;">
+        <div class="growth-bar-lbl"><span>A동-2호</span><span style="color:var(--amber);font-weight:500;">518g/day △</span></div>
+        <div class="growth-bar-track"><div class="growth-bar-fill warn" style="width:65%"></div></div>
+      </div>
+      <div class="growth-bar-wrap" style="margin-top:10px;">
+        <div class="growth-bar-lbl"><span>B동-1호 <span class="badge b-urg">위축의심</span></span><span style="color:var(--red);font-weight:500;">381g/day ✗</span></div>
+        <div class="growth-bar-track"><div class="growth-bar-fill alert" style="width:40%"></div></div>
+      </div>
+      <div class="growth-bar-wrap" style="margin-top:10px;">
+        <div class="growth-bar-lbl"><span>B동-2호</span><span style="color:var(--blue);font-weight:500;">621g/day ✓</span></div>
+        <div class="growth-bar-track"><div class="growth-bar-fill" style="width:78%"></div></div>
+      </div>
+      <div class="growth-bar-wrap" style="margin-top:10px;">
+        <div class="growth-bar-lbl"><span>C동-1호</span><span style="color:var(--blue);font-weight:500;">688g/day ✓</span></div>
+        <div class="growth-bar-track"><div class="growth-bar-fill" style="width:88%"></div></div>
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--g100);font-size:11px;color:var(--g400);">기준 증체 목표: 780g/day | ✓정상 △주의 ✗위험</div>
+    </div>
+
+    <div class="card card-pad">
+      <div style="font-size:13px;font-weight:700;color:var(--g900);margin-bottom:10px;">최근 7일 사진 기록 — A동-1호</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+        <div style="aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);display:flex;align-items:center;justify-content:center;font-size:20px;">🐖</div>
+        <div style="aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);display:flex;align-items:center;justify-content:center;font-size:20px;">🐷</div>
+        <div style="aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,#fef9c3,#fde68a);display:flex;align-items:center;justify-content:center;font-size:20px;">🐖</div>
+        <div style="aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,#f3e8ff,#e9d5ff);display:flex;align-items:center;justify-content:center;font-size:20px;">🐷</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     CULL RECOMMENDATION
+════════════════════════════════════════════ -->
+<div id="v-cull" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">🔍 도태 추천</span></div>
+    <div class="tb-right"><button class="tb-logout" onclick="exportCullList()">📥 엑셀</button></div>
+  </div>
+  <div class="scroll-body">
+    <div class="filter-card">
+      <h3>필터 조건 (실시간 반영)</h3>
+      <div class="slider-row">
+        <div class="slider-top"><span class="slider-lbl">최소 산차 이상</span><span class="slider-val" id="sv-parity">5산</span></div>
+        <input type="range" min="3" max="9" value="5" step="1" oninput="updateFilter('parity',this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><span class="slider-lbl">재발 횟수 이상</span><span class="slider-val" id="sv-relapse">2회</span></div>
+        <input type="range" min="0" max="5" value="2" step="1" oninput="updateFilter('relapse',this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><span class="slider-lbl">실산 하한 이하</span><span class="slider-val" id="sv-alive">8두</span></div>
+        <input type="range" min="4" max="14" value="8" step="1" oninput="updateFilter('alive',this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><span class="slider-lbl">발정재귀 상한 (일)</span><span class="slider-val" id="sv-return">10일</span></div>
+        <input type="range" min="5" max="21" value="10" step="1" oninput="updateFilter('return',this.value)">
+      </div>
+      <div class="slider-row" style="margin-bottom:0;">
+        <div class="slider-top"><span class="slider-lbl">이유두수 하한 이하</span><span class="slider-val" id="sv-wean">9두</span></div>
+        <input type="range" min="4" max="14" value="9" step="1" oninput="updateFilter('wean',this.value)">
+      </div>
+    </div>
+
+    <div class="sec-hdr">
+      <div class="sec-hdr-l">
+        <div class="sec-dot" style="background:var(--red)"></div>
+        <span class="sec-lbl">도태 추천 목록</span>
+        <span class="sec-cnt urg" id="cull-cnt">20두</span>
+      </div>
+      <span class="sec-more" onclick="exportCullList()">엑셀 다운로드</span>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="data-table" id="cull-table">
+          <thead>
+            <tr><th>순위</th><th>이표</th><th>산차</th><th>재발</th><th>실산</th><th>이유</th><th>재귀일</th><th>점수</th></tr>
+          </thead>
+          <tbody id="cull-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     KPI DASHBOARD
+════════════════════════════════════════════ -->
+<div id="v-kpi" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">📈 경영자 대시보드</span></div>
+    <div class="tb-right">
+      <select style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;font-family:'Noto Sans KR';">
+        <option>2025년</option><option>2024년</option><option>2023년</option>
+      </select>
+    </div>
+  </div>
+  <div class="scroll-body">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">PSY (모돈두당 이유)</div>
+        <div class="kpi-val">22.4</div>
+        <div class="kpi-trend kpi-up">▲ 0.8 전년비</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">MSY (모돈두당 판매)</div>
+        <div class="kpi-val">20.1</div>
+        <div class="kpi-trend kpi-up">▲ 1.2 전년비</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">FCR (사료요구율)</div>
+        <div class="kpi-val">2.81</div>
+        <div class="kpi-trend kpi-up">▼ 0.05 개선</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">WSY (판매체중/모돈)</div>
+        <div class="kpi-val">2,210<span style="font-size:13px;">kg</span></div>
+        <div class="kpi-trend kpi-up">▲ 184 전년비</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">수태율</div>
+        <div class="kpi-val">88.2<span style="font-size:14px;">%</span></div>
+        <div class="kpi-trend kpi-dn">▼ 1.1 전년비</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">분만율</div>
+        <div class="kpi-val">86.4<span style="font-size:14px;">%</span></div>
+        <div class="kpi-trend kpi-up">▲ 0.6 전년비</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">포유율</div>
+        <div class="kpi-val">94.2<span style="font-size:14px;">%</span></div>
+        <div class="kpi-trend kpi-up">▲ 0.3 전년비</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">이유율</div>
+        <div class="kpi-val">92.7<span style="font-size:14px;">%</span></div>
+        <div class="kpi-trend kpi-up">▲ 1.0 전년비</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">월별 PSY 추이</div>
+      <div class="chart-wrap"><canvas id="psy-chart"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">산차별 모돈 구성 (적정 비율 분석)</div>
+      <div class="chart-wrap"><canvas id="parity-chart"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">구간별 증체 비율 (%)</div>
+      <div class="chart-wrap"><canvas id="growth-section-chart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     DOWNLOAD
+════════════════════════════════════════════ -->
+<div id="v-download" class="view">
+  <div class="topbar">
+    <div class="tb-brand"><button class="back-btn" onclick="goBack()">←</button><span class="tb-name" style="font-family:'Noto Sans KR';font-size:15px;font-weight:500;">📥 Rawdata 다운로드</span></div>
+  </div>
+  <div class="scroll-body">
+    <div style="background:var(--amber-light);border:1px solid #fcd34d;border-radius:var(--r);padding:12px 14px;margin-bottom:16px;font-size:12px;color:#78350f;">
+      ⭐ 모든 데이터를 .xlsx 형식으로 다운로드합니다. 사장 전용 기능입니다.
+    </div>
+
+    <div class="sec-hdr"><div class="sec-hdr-l"><span class="sec-lbl">개체 / 모돈 데이터</span></div></div>
+    <div class="dl-card anim" onclick="downloadExcel('farrow')">
+      <div class="dl-icon" style="background:var(--gold-light)">📋</div>
+      <div class="dl-body"><div class="dl-title">분만일지 (전체)</div><div class="dl-desc">분만일·총산·실산·생시체중·담당자</div></div>
+      <div class="dl-arrow">↓</div>
+    </div>
+    <div class="dl-card anim anim-d1" onclick="downloadExcel('sow')">
+      <div class="dl-icon" style="background:var(--blue-light)">🐖</div>
+      <div class="dl-body"><div class="dl-title">모돈 개체 카드</div><div class="dl-desc">이표·산차·교배·이유 전 이력</div></div>
+      <div class="dl-arrow">↓</div>
+    </div>
+    <div class="dl-card anim anim-d2" onclick="downloadExcel('breed')">
+      <div class="dl-icon" style="background:var(--blue-light)">💉</div>
+      <div class="dl-body"><div class="dl-title">교배 일지</div><div class="dl-desc">교배일·정액·재발확인 전체</div></div>
+      <div class="dl-arrow">↓</div>
+    </div>
+    <div class="dl-card anim anim-d3" onclick="downloadExcel('wean')">
+      <div class="dl-icon" style="background:var(--green-light)">🐷</div>
+      <div class="dl-body"><div class="dl-title">이유 데이터</div><div class="dl-desc">이유두수·체중·포유일수</div></div>
+      <div class="dl-arrow">↓</div>
+    </div>
+
+    <div class="sec-hdr" style="margin-top:8px;"><div class="sec-hdr-l"><span class="sec-lbl">비육사 / 생산 데이터</span></div></div>
+    <div class="dl-card anim" onclick="downloadExcel('pen')">
+      <div class="dl-icon" style="background:var(--purple-light)">🏚️</div>
+      <div class="dl-body"><div class="dl-title">돈군 카드</div><div class="dl-desc">돈방별 입출식·사고·출하 전체</div></div>
+      <div class="dl-arrow">↓</div>
+    </div>
+    <div class="dl-card anim anim-d1" onclick="downloadExcel('move')">
+      <div class="dl-icon" style="background:var(--purple-light)">🚚</div>
+      <div class="dl-body"><div class="dl-title">돈군 이동 및 증체</div><div class="dl-desc">구간별 체중·증체량·일당증체</div></div>
+      <div class="dl-arrow">↓</div>
+    </div>
+    <div class="dl-card anim anim-d2" onclick="downloadExcel('mortality')">
+      <div class="dl-icon" style="background:var(--red-light)">💀</div>
+      <div class="dl-body"><div class="dl-title">폐사 관리</div><div class="dl-desc">폐사일·원인·두수·위치</div></div>
+      <div class="dl-arrow">↓</div>
+    </div>
+    <div class="dl-card anim anim-d3" onclick="downloadExcel('resource')">
+      <div class="dl-icon" style="background:var(--amber-light)">📦</div>
+      <div class="dl-body"><div class="dl-title">자원 구매 / 재고</div><div class="dl-desc">사료·약품·하수약품 이력</div></div>
+      <div class="dl-arrow">↓</div>
+    </div>
+
+    <div class="sec-hdr" style="margin-top:8px;"><div class="sec-hdr-l"><span class="sec-lbl">통합 Rawdata</span></div></div>
+    <div class="dl-card" style="border:1.5px solid var(--blue);cursor:pointer;" onclick="downloadExcel('all')">
+      <div class="dl-icon" style="background:var(--blue-light);font-size:26px;">📊</div>
+      <div class="dl-body">
+        <div class="dl-title" style="color:var(--blue);font-weight:700;">전체 통합 Rawdata</div>
+        <div class="dl-desc">모든 시트를 하나의 .xlsx 파일로 다운로드</div>
+      </div>
+      <div class="dl-arrow" style="color:var(--blue);">↓</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+/* ── ACCOUNTS ── */
+const ACCTS = {
+  OJH:  {pw:'1111',role:'manager', rl:'사장 · 전체 관리',  av:'OJ'},
+  SONY: {pw:'1111',role:'worker',  rl:'분만사 담당',       av:'SN'},
+  YAM:  {pw:'1111',role:'worker',  rl:'분만사 담당',       av:'YM'},
+  KS:   {pw:'1111',role:'worker',  rl:'교배사 담당',       av:'KS'},
+  KR:   {pw:'1111',role:'worker',  rl:'비육사 담당',       av:'KR'},
+  YD:   {pw:'1111',role:'worker',  rl:'비육사 담당',       av:'YD'},
+  SJ:   {pw:'1111',role:'worker',  rl:'비육사 담당',       av:'SJ'},
+};
+let CU = null; // current user
+let viewStack = [];
+let doneTasks = 0;
+const TOTAL_TASKS = 6;
+let charts = {};
+
+/* ── NAV ── */
+function goTo(id) {
+  const prev = document.querySelector('.view.active');
+  if (prev) { prev.classList.remove('active'); viewStack.push(prev.id); }
+  const next = document.getElementById(id);
+  next.classList.add('active');
+  next.scrollTop = 0;
+  // init charts lazily
+  if (id === 'v-kpi') initKPICharts();
+  if (id === 'v-analysis') initAnalysisChart();
+  if (id === 'v-cull') renderCullTable();
+}
+function goBack() {
+  if (!viewStack.length) return;
+  document.querySelector('.view.active').classList.remove('active');
+  document.getElementById(viewStack.pop()).classList.add('active');
+}
+function setNav(el) {
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ── LOGIN ── */
+function ql(id,pw){ document.getElementById('lid').value=id; document.getElementById('lpw').value=pw; doLogin(); }
+function doLogin() {
+  const id = document.getElementById('lid').value.trim().toUpperCase();
+  const pw = document.getElementById('lpw').value;
+  if (ACCTS[id] && ACCTS[id].pw === pw) {
+    CU = {id, ...ACCTS[id]};
+    document.getElementById('lerr').style.display='none';
+    loadDash();
+    viewStack=[];
+    goTo('v-dash');
+  } else {
+    document.getElementById('lerr').style.display='block';
+    document.getElementById('lpw').value='';
+  }
+}
+document.getElementById('lpw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+function doLogout() { CU=null; viewStack=[]; document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); document.getElementById('v-login').classList.add('active'); }
+
+/* ── LOAD DASHBOARD ── */
+function loadDash() {
+  // topbar
+  document.querySelectorAll('[id$="-av"]').forEach(el=>el.textContent=CU.av);
+  document.getElementById('tb-av').textContent=CU.av;
+  document.getElementById('tb-nm').textContent=CU.id;
+  document.getElementById('tb-rl').textContent=CU.rl;
+  // greeting
+  const h=new Date().getHours();
+  const g=h<12?'좋은 아침입니다':h<18?'안녕하세요':'수고 많으셨습니다';
+  document.getElementById('db-greet').textContent=g+', '+CU.id+'님';
+  // date
+  const d=new Date(), days=['일','월','화','수','목','금','토'];
+  document.getElementById('db-date').textContent=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${days[d.getDay()]}요일`;
+  // role-based visibility
+  const isMgr = CU.role==='manager';
+  document.getElementById('mgr-stats').style.display=isMgr?'flex':'none';
+  document.getElementById('mgr-mini').style.display=isMgr?'grid':'none';
+  document.getElementById('mgr-panel').style.display=isMgr?'block':'none';
+  doneTasks=0;
+  document.getElementById('remain-cnt').textContent=TOTAL_TASKS;
+  document.getElementById('task-cnt').textContent=TOTAL_TASKS+'건';
+  document.querySelectorAll('.task-card').forEach(c=>{c.classList.remove('done');});
+  // set today's date defaults
+  const today=new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type=date]').forEach(el=>{ if(!el.readOnly&&!el.value) el.value=today; });
+}
+
+/* ── TASKS ── */
+function toggleTask(card) {
+  const wasDone=card.classList.contains('done');
+  if(!wasDone){card.classList.add('done');doneTasks++;}
+  else{card.classList.remove('done');doneTasks--;}
+  const rem=TOTAL_TASKS-doneTasks;
+  document.getElementById('remain-cnt').textContent=rem;
+  document.getElementById('task-cnt').textContent=rem+'건';
+}
+
+/* ── RECHECK ── */
+function confirmRC(n) {
+  const inp=document.getElementById('rc'+n+'-inp');
+  const card=document.getElementById('rc'+n);
+  if(!inp.value.trim()){
+    inp.style.borderColor='var(--red)';
+    inp.placeholder='⚠ 진단자 실명 필수';
+    setTimeout(()=>{inp.style.borderColor='';inp.placeholder='진단자 실명 필수 입력';},2000);
+    return;
+  }
+  const btn=card.querySelector('.rc-btn');
+  btn.textContent='✓ '+inp.value.trim()+' 확인';
+  btn.classList.add('ok'); btn.disabled=true; inp.disabled=true;
+  card.classList.add('ok');
+  showToast('재발 확인 완료: '+inp.value.trim());
+}
+
+/* ── TOAST ── */
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ── FORM SUBMIT ── */
+function submitForm(name) {
+  showToast('✅ '+name+' 저장 완료');
+  setTimeout(()=>goBack(),800);
+}
+
+/* ── PHOTO PREVIEW ── */
+function previewPhotos(input,prevId) {
+  const wrap=document.getElementById(prevId);
+  wrap.innerHTML='';
+  Array.from(input.files).slice(0,5).forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const div=document.createElement('div');
+      div.className='photo-thumb';
+      div.innerHTML=`<img src="${e.target.result}" alt=""><button class="del-img" onclick="this.parentElement.remove()">×</button>`;
+      wrap.appendChild(div);
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+/* ── SOW FILTER ── */
+function filterSows(el,type) {
+  document.querySelectorAll('#sow-filter .pen-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ── CULL DATA ── */
+const CULL_BASE=[
+  {r:1,tag:'#B-112',parity:5,relapse:3,alive:7,wean:8,ret:14,score:89},
+  {r:2,tag:'#C-067',parity:6,relapse:2,alive:7,wean:7,ret:12,score:85},
+  {r:3,tag:'#A-088',parity:7,relapse:1,alive:8,wean:8,ret:9,score:81},
+  {r:4,tag:'#D-034',parity:5,relapse:2,alive:8,wean:9,ret:11,score:77},
+  {r:5,tag:'#A-102',parity:6,relapse:1,alive:9,wean:8,ret:10,score:74},
+  {r:6,tag:'#B-045',parity:5,relapse:2,alive:9,wean:9,ret:13,score:71},
+  {r:7,tag:'#C-019',parity:4,relapse:3,alive:8,wean:8,ret:15,score:69},
+  {r:8,tag:'#A-077',parity:5,relapse:1,alive:9,wean:9,ret:9,score:66},
+  {r:9,tag:'#B-091',parity:6,relapse:2,alive:10,wean:9,ret:12,score:63},
+  {r:10,tag:'#D-005',parity:5,relapse:1,alive:10,wean:10,ret:11,score:60},
+  {r:11,tag:'#C-038',parity:4,relapse:2,alive:9,wean:9,ret:10,score:58},
+  {r:12,tag:'#A-054',parity:5,relapse:1,alive:10,wean:10,ret:8,score:55},
+  {r:13,tag:'#B-072',parity:4,relapse:1,alive:10,wean:10,ret:9,score:52},
+  {r:14,tag:'#C-048',parity:3,relapse:2,alive:9,wean:10,ret:11,score:50},
+  {r:15,tag:'#A-065',parity:4,relapse:1,alive:11,wean:10,ret:8,score:48},
+  {r:16,tag:'#B-083',parity:3,relapse:2,alive:10,wean:10,ret:12,score:46},
+  {r:17,tag:'#D-021',parity:4,relapse:1,alive:11,wean:11,ret:7,score:44},
+  {r:18,tag:'#C-055',parity:3,relapse:1,alive:11,wean:11,ret:9,score:41},
+  {r:19,tag:'#A-039',parity:3,relapse:2,alive:10,wean:11,ret:10,score:39},
+  {r:20,tag:'#B-060',parity:3,relapse:1,alive:12,wean:11,ret:8,score:36},
+];
+let cullFilters={parity:5,relapse:2,alive:8,return:10,wean:9};
+
+function updateFilter(key,val) {
+  cullFilters[key]=parseInt(val);
+  const labels={parity:'산',relapse:'회',alive:'두',return:'일',wean:'두'};
+  const ids={parity:'sv-parity',relapse:'sv-relapse',alive:'sv-alive',return:'sv-return',wean:'sv-wean'};
+  document.getElementById(ids[key]).textContent=val+(key==='parity'?'산':labels[key]);
+  renderCullTable();
+}
+
+function renderCullTable() {
+  const tbody=document.getElementById('cull-tbody');
+  if(!tbody) return;
+  const filtered=CULL_BASE.filter(r=>
+    r.parity>=cullFilters.parity||r.relapse>=cullFilters.relapse||
+    r.alive<=cullFilters.alive||r.ret>=cullFilters.return||r.wean<=cullFilters.wean
+  ).slice(0,20);
+  document.getElementById('cull-cnt').textContent=filtered.length+'두';
+  tbody.innerHTML=filtered.map(r=>`
+    <tr>
+      <td><strong>${r.r}</strong></td>
+      <td><strong style="color:var(--red)">${r.tag}</strong></td>
+      <td>${r.parity}산</td>
+      <td>${r.relapse}회</td>
+      <td>${r.alive}두</td>
+      <td>${r.wean}두</td>
+      <td>${r.ret}일</td>
+      <td><span class="chip ${r.score>=70?'chip-red':r.score>=50?'chip-amber':'chip-gray'}">${r.score}점</span></td>
+    </tr>
+  `).join('');
+}
+
+/* ── EXCEL DOWNLOAD ── */
+function downloadExcel(type) {
+  if(typeof XLSX==='undefined'){showToast('다운로드 중...');return;}
+  const wb=XLSX.utils.book_new();
+  let ws, name;
+
+  if(type==='all') {
+    // multi-sheet workbook
+    const sheets={
+      '분만일지': [['이표번호','산차','분만일','총산','실산','생시총체중','평균','담당자'],
+        ['#A-047','3','2025-01-15',14,13,18.5,1.42,'SONY'],
+        ['#B-028','5','2025-01-10',14,13,19.1,1.47,'YAM'],
+        ['#C-055','2','2025-01-22',12,11,16.8,1.53,'SONY']],
+      '교배일지': [['이표번호','산차','교배일','웅돈','정액로트','발정강도','담당자','D21예정','D42예정'],
+        ['#A-019','3','2025-01-15','B-M07','LOT-250115','강','KS','2025-02-05','2025-02-26'],
+        ['#A-023','2','2025-01-16','B-M07','LOT-250116','중','KS','2025-02-06','2025-02-27']],
+      '이유데이터': [['이표번호','산차','이유일','이유두수','총체중','평균체중','포유일수'],
+        ['#C-028','2','2025-01-20',12,84.0,7.0,21],
+        ['#C-031','1','2025-01-20',10,68.5,6.85,21]],
+      '돈군이동': [['이동일','구간','이동두수','총체중','평균체중','전구간평균','증체','일당증체'],
+        ['2025-01-18','자돈→육성',98,1568,16.0,7.0,9.0,321],
+        ['2025-01-05','육성→비육',96,4992,52.0,16.0,36.0,643]],
+      '폐사관리': [['날짜','축사','돈방','두수','원인','담당자'],
+        ['2025-01-10','B동','3호',1,'설사','YD'],
+        ['2025-01-15','A동','1호',1,'압사','KR']],
+      '도태추천': [['순위','이표번호','산차','재발횟수','실산','이유두수','발정재귀일','점수'],
+        ...CULL_BASE.map(r=>[r.r,r.tag,r.parity+'산',r.relapse+'회',r.alive+'두',r.wean+'두',r.ret+'일',r.score+'점'])],
+    };
+    Object.entries(sheets).forEach(([sname,data])=>{
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), sname);
+    });
+    XLSX.writeFile(wb, '청학농장_전체Rawdata_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    showToast('📊 전체 Rawdata 다운로드 완료');
+    return;
+  }
+
+  const dataMap={
+    farrow:{name:'분만일지',data:[
+      ['이표번호','산차','분만일','총산','실산','생시총체중','평균','담당자'],
+      ['#A-047','3','2025-01-15',14,13,18.5,1.42,'SONY'],
+      ['#B-028','5','2025-01-10',14,13,19.1,1.47,'YAM'],
+    ]},
+    sow:{name:'모돈개체카드',data:[
+      ['이표번호','산차','현재상태','최근교배일','임신예정','총산평균','실산평균','재발횟수'],
+      ['#A-019','3','임신중','2025-01-15','2025-05-10',12.3,11.4,0],
+    ]},
+    breed:{name:'교배일지',data:[
+      ['이표번호','산차','교배일','웅돈','정액로트','발정강도','담당자'],
+      ['#A-019','3','2025-01-15','B-M07','LOT-250115','강','KS'],
+    ]},
+    wean:{name:'이유데이터',data:[
+      ['이표번호','산차','이유일','이유두수','총체중','평균체중','포유일수'],
+      ['#C-028','2','2025-01-20',12,84.0,7.0,21],
+    ]},
+    pen:{name:'돈군카드',data:[
+      ['날짜','축사','돈방','전두수','입식','사고','이동','출하','현재'],
+      ['2025-01-22','A동','1호',98,0,0,0,0,98],
+    ]},
+    move:{name:'돈군이동',data:[
+      ['이동일','구간','이동두수','총체중','평균체중','전구간평균','증체','일당증체'],
+      ['2025-01-18','자돈→육성',98,1568,16.0,7.0,9.0,321],
+    ]},
+    mortality:{name:'폐사관리',data:[
+      ['날짜','축사','돈방','두수','원인','담당자'],
+      ['2025-01-10','B동','3호',1,'설사','YD'],
+    ]},
+    resource:{name:'자원관리',data:[
+      ['날짜','종류','수량','단위','금액','공급업체'],
+      ['2025-01-15','임신돈사료',5000,'kg',3250000,'(주)사료업체'],
+    ]},
+  };
+
+  const d=dataMap[type];
+  if(!d) return;
+  ws=XLSX.utils.aoa_to_sheet(d.data);
+  XLSX.utils.book_append_sheet(wb,ws,d.name);
+  XLSX.writeFile(wb,'청학농장_'+d.name+'_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showToast('📥 '+d.name+' 다운로드 완료');
+}
+
+function exportCullList() {
+  if(typeof XLSX==='undefined'){showToast('다운로드 중...');return;}
+  const wb=XLSX.utils.book_new();
+  const rows=[['순위','이표번호','산차','재발횟수','실산','이유두수','발정재귀일','점수'],
+    ...CULL_BASE.map(r=>[r.r,r.tag,r.parity+'산',r.relapse+'회',r.alive+'두',r.wean+'두',r.ret+'일',r.score+'점'])];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'도태추천');
+  XLSX.writeFile(wb,'청학농장_도태추천_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showToast('📥 도태 추천 목록 다운로드 완료');
+}
+
+/* ── CHARTS ── */
+const chartColors={
+  blue:'rgba(26,95,122,1)',blueA:'rgba(26,95,122,0.15)',
+  green:'rgba(45,122,79,1)',greenA:'rgba(45,122,79,0.15)',
+  red:'rgba(192,57,43,1)',redA:'rgba(192,57,43,0.15)',
+  amber:'rgba(217,119,6,1)',amberA:'rgba(217,119,6,0.15)',
+};
+Chart.defaults.font.family="'Noto Sans KR', sans-serif";
+Chart.defaults.font.size=11;
+Chart.defaults.color='#6b7280';
+
+function initKPICharts() {
+  if(charts.psy) return;
+  // PSY monthly
+  const c1=document.getElementById('psy-chart').getContext('2d');
+  charts.psy=new Chart(c1,{type:'line',data:{
+    labels:['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+    datasets:[{
+      label:'PSY 2025',data:[21.8,22.0,22.1,22.3,22.5,22.4,22.6,22.7,22.8,22.6,22.4,null],
+      borderColor:chartColors.blue,backgroundColor:chartColors.blueA,
+      borderWidth:2,pointRadius:4,fill:true,tension:0.4,
+    },{
+      label:'PSY 2024',data:[20.8,21.0,21.2,21.0,21.4,21.3,21.5,21.6,21.4,21.6,21.6,21.8],
+      borderColor:chartColors.amber,backgroundColor:'transparent',
+      borderWidth:1.5,borderDash:[4,3],pointRadius:2,fill:false,tension:0.4,
+    }]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom'}},scales:{y:{min:20,max:24,ticks:{stepSize:0.5}}}}});
+
+  // Parity composition bar
+  const c2=document.getElementById('parity-chart').getContext('2d');
+  charts.parity=new Chart(c2,{type:'bar',data:{
+    labels:['1산','2산','3산','4산','5산','6산','7산+'],
+    datasets:[{
+      label:'현재 구성',
+      data:[18,16,14,12,10,8,6],
+      backgroundColor:'rgba(26,95,122,0.75)',borderRadius:4,
+    },{
+      label:'적정 비율',
+      data:[15,15,15,15,14,13,13],
+      backgroundColor:'rgba(45,122,79,0.3)',borderRadius:4,
+      borderColor:'rgba(45,122,79,0.8)',borderWidth:1.5,type:'line',fill:false,
+      pointRadius:0,tension:0.3,
+    }]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom'}},scales:{y:{beginAtZero:true,max:25,ticks:{callback:v=>v+'%'}}}}});
+
+  // Growth section
+  const c3=document.getElementById('growth-section-chart').getContext('2d');
+  charts.growth=new Chart(c3,{type:'bar',data:{
+    labels:['생시→이유','이유→자돈사','자돈사→육성사','육성사→비육사','비육사→출하'],
+    datasets:[{
+      label:'증체율 달성 (%)',
+      data:[94.2,91.5,88.7,92.1,96.3],
+      backgroundColor:['rgba(26,95,122,0.8)','rgba(45,122,79,0.8)','rgba(217,119,6,0.8)','rgba(45,122,79,0.8)','rgba(26,95,122,0.8)'],
+      borderRadius:5,
+    }]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{min:80,max:100,ticks:{callback:v=>v+'%'}}}}});
+}
+
+function initAnalysisChart() {
+  if(charts.growth_analysis) return;
+  const ctx=document.getElementById('growth-chart').getContext('2d');
+  charts.growth_analysis=new Chart(ctx,{type:'line',data:{
+    labels:['1일','3일','5일','7일','9일','11일','13일','15일','17일','19일','21일','23일'],
+    datasets:[{
+      label:'일당증체 (g)',yAxisID:'y',
+      data:[420,485,510,532,548,562,578,590,605,615,628,642],
+      borderColor:chartColors.blue,backgroundColor:chartColors.blueA,
+      borderWidth:2,pointRadius:3,fill:true,tension:0.4,
+    },{
+      label:'사료섭취량 (kg)',yAxisID:'y1',
+      data:[3.2,3.8,4.2,4.6,4.9,5.1,5.4,5.6,5.8,5.9,6.0,6.2],
+      borderColor:chartColors.green,backgroundColor:'transparent',
+      borderWidth:1.5,borderDash:[4,3],pointRadius:2,fill:false,tension:0.4,
+    }]
+  },options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:true,position:'bottom'}},
+    scales:{
+      y:{type:'linear',position:'left',min:300,max:750,title:{display:true,text:'증체 (g)'}},
+      y1:{type:'linear',position:'right',min:2,max:8,grid:{drawOnChartArea:false},title:{display:true,text:'사료 (kg)'}},
+    }
+  }});
+}
+
+/* ── INIT ── */
+(function(){
+  const today=new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type=date]').forEach(el=>{if(!el.readOnly)el.value=today;});
+  renderCullTable();
+})();
+</script>
+</body>
+</html>
